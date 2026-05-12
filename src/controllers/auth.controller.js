@@ -3,9 +3,9 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
 async function RegisterController(req, res) {
-    const {name, email, password} = req.body;
+    const { name, email, password } = req.body;
 
-    const userAlreadyExists = await userModel.findOne({email});
+    const userAlreadyExists = await userModel.findOne({ email });
 
     if (!name || !email || !password) {
         return res.status(400).json({
@@ -27,9 +27,13 @@ async function RegisterController(req, res) {
         password: hashedPassowrd
     })
 
-    const token = jwt.sign({userId: createdUser._id}, process.env.JWT_SECRET);
-    
-    res.cookie("token", token);
+    const token = jwt.sign({ userId: createdUser._id }, process.env.JWT_SECRET);
+
+    res.cookie("token", token, {
+        httpOnly: true,
+        secure: true,
+        sameSite: "none"
+    });
 
     return res.status(201).json({
         message: "User Regsitered Successfully",
@@ -38,9 +42,9 @@ async function RegisterController(req, res) {
 }
 
 async function LoginController(req, res) {
-    const {email, password} = req.body;
+    const { email, password } = req.body;
 
-    const userAlreadyExists = await userModel.findOne({email});
+    const userAlreadyExists = await userModel.findOne({ email });
 
     if (!email || !password) {
         return res.status(400).json({
@@ -62,9 +66,13 @@ async function LoginController(req, res) {
         })
     }
 
-    const token = jwt.sign({userId: userAlreadyExists._id}, process.env.JWT_SECRET);
-    
-    res.cookie("token", token);
+    const token = jwt.sign({ userId: userAlreadyExists._id }, process.env.JWT_SECRET);
+
+    res.cookie("token", token, {
+        httpOnly: true,
+        secure: true,
+        sameSite: "none"
+    });
 
     return res.status(200).json({
         message: "User LoggedIn Successfully",
@@ -75,7 +83,7 @@ async function LoginController(req, res) {
 async function userController(req, res) {
     const email = req.user.email;
 
-    const user = await userModel.findOne({email});
+    const user = await userModel.findOne({ email });
 
     return res.status(200).json({
         user
@@ -85,7 +93,7 @@ async function userController(req, res) {
 async function removingAvatar(req, res) {
     const email = req.user.email;
 
-    const user = await userModel.findOne({email});
+    const user = await userModel.findOne({ email });
 
     user.avatar = "";
 

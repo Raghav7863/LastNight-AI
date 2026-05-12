@@ -9,7 +9,10 @@ const app = express();
 
 app.use(express.json());
 app.use(cors({
-    origin: "http://localhost:5173",
+    origin: [
+        "http://localhost:5173",
+        "https://last-night-ai-client.vercel.app"
+    ],
     credentials: true,
     methods: ["POST", "GET"],
 }));
