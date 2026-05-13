@@ -1,5 +1,4 @@
 const geminiAI = require("../services/gemini");
-const notesTemplate = require("../templates/notesTemplate");
 const generatePDF = require("../services/pdf.service");
 
 async function generateNotes(req, res) {
@@ -57,7 +56,6 @@ ${includeDiagrams ? `
 
         // Sanitization
         function sanitizeText(text) {
-
             if (!text) return "";
 
             return text
@@ -72,11 +70,10 @@ ${includeDiagrams ? `
             data.summary = sanitizeText(data.summary);
         }
 
-        // Generate HTML
-        const html = notesTemplate(data);
+        // ❌ REMOVE HTML STEP (IMPORTANT)
 
-        // Generate PDF
-        const pdfBuffer = await generatePDF(html);
+        // Generate PDF using PDFKit
+        const pdfBuffer = await generatePDF(data);
 
         // Send PDF
         res.set({
